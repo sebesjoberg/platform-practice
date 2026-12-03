@@ -15,7 +15,7 @@ Everything runs in **WSL Ubuntu**, not in Windows. Use the Linux builds of every
 A Windows `az` or `terraform` under `/mnt/c/...` on your PATH does not count.
 
 > Reading this before `./lab.sh init`? Then the names below still show placeholders in double
-> curly braces. Once init has run, `./lab.sh next` starts the clock and shows your own names.
+> curly braces. Once init has run, `./lab.sh next` shows your own names.
 
 ## Deliverables
 
