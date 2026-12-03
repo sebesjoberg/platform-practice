@@ -81,12 +81,32 @@ resolve_id() { # resolve_id [id]: the given id or the current task
   echo "$id"
 }
 
+# write_task_file <id>: the rendered task as TASK.md at the root of the learner's clone, to keep
+# open in an editor's Markdown preview next to their work. It is listed in .git/info/exclude, so
+# it is never committed and never counts as an uncommitted change (catchup needs a clean tree).
+# Skipped until LIVE_DIR is a clone, and when the learner tracks a TASK.md of their own.
+write_task_file() {
+  [[ -f "$LAB_HOME/config.env" ]] || return 0
+  (
+    load_config
+    live=${LIVE_DIR:-}
+    [[ -n "$live" && -e "$live/.git" ]] || exit 0
+    ! git -C "$live" ls-files --error-unmatch TASK.md >/dev/null 2>&1 || exit 0
+    ex="$(git -C "$live" rev-parse --git-path info/exclude)" || exit 0
+    [[ "$ex" == /* ]] || ex="$live/$ex"
+    mkdir -p "$(dirname "$ex")" && touch "$ex" || exit 0
+    grep -qxF /TASK.md "$ex" || echo /TASK.md >>"$ex"
+    print_body "$(task_dir "$1")/task.md" | render_text >"$live/TASK.md"
+  ) || true
+}
+
 cmd_show() { # cmd_show <file> [id]
   local file=$1 id d
   id="$(resolve_id "${2:-}")"
   d="$(task_dir "$id")"
   [[ -f "$d/$file" ]] || die 1 "$id has no $file"
   show_md "$d/$file"
+  if [[ "$file" == task.md && "$id" == "$(current_task)" ]]; then write_task_file "$id"; fi
 }
 
 cmd_next() {
@@ -108,6 +128,7 @@ cmd_next() {
     fi
     show_md "$d/task.md"
     progress_start "$id"
+    write_task_file "$id"
     return 0
   done < <(task_ids "$track")
   echo "all tasks in $track done"

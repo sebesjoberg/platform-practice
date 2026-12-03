@@ -109,6 +109,52 @@ fake_azure() {
   [[ "$output" == *"solution Second"* ]]
 }
 
+@test "next writes the task as TASK.md in the clone, kept out of git" {
+  live="$TEST_TMP/acme/acme-platform"
+  git -C "$live" init -q
+  run "$LAB" next demo
+  [ "$status" -eq 0 ]
+  grep -q "Do the first thing." "$live/TASK.md"
+  ! grep -q '^id:' "$live/TASK.md"
+  [ -z "$(git -C "$live" status --porcelain)" ]
+  source "$REPO_ROOT/lib/progress.sh"
+  progress_finish demo-01
+  run "$LAB" next
+  grep -q "Do the second thing." "$live/TASK.md"
+  ! grep -q "Do the first thing." "$live/TASK.md"
+  [ "$(grep -cxF /TASK.md "$live/.git/info/exclude")" -eq 1 ]
+}
+
+@test "next writes no TASK.md until LIVE_DIR is a clone" {
+  run "$LAB" next demo
+  [ "$status" -eq 0 ]
+  [ ! -e "$TEST_TMP/acme/acme-platform/TASK.md" ]
+}
+
+@test "next leaves a TASK.md the learner committed alone" {
+  live="$TEST_TMP/acme/acme-platform"
+  git -C "$live" init -q
+  echo mine >"$live/TASK.md"
+  git -C "$live" add TASK.md
+  git -C "$live" -c user.name=t -c user.email=t@localhost commit -q -m mine
+  run "$LAB" next demo
+  [ "$status" -eq 0 ]
+  [ "$(cat "$live/TASK.md")" = mine ]
+  [ -z "$(git -C "$live" status --porcelain)" ]
+}
+
+@test "task rewrites TASK.md for the current task only" {
+  live="$TEST_TMP/acme/acme-platform"
+  git -C "$live" init -q
+  "$LAB" next demo >/dev/null
+  rm "$live/TASK.md"
+  run "$LAB" task demo-02
+  [ "$status" -eq 0 ]
+  [ ! -e "$live/TASK.md" ]
+  run "$LAB" task
+  grep -q "Do the first thing." "$live/TASK.md"
+}
+
 @test "next refuses blocked task" {
   cp -r "$TRACKS_DIR" "$TEST_TMP/tracks"
   sed -i 's/^requires: \[\]/requires: [demo-99]/' "$TEST_TMP/tracks/demo/01-first/task.md"

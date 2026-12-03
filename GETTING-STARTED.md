@@ -53,6 +53,19 @@ tf-01 is the setup, and it is graded like any other task. In short:
 
 ## 3. The loop for every task
 
+`lab.sh` runs from any directory: it finds your repo through `config.env`. Give it a short name
+and you can stay in your platform repo, with one VS Code window and one terminal:
+
+```bash
+echo "alias lab=~/platform-practice/lab.sh" >> ~/.bashrc && source ~/.bashrc
+cd ~/acme/<prefix>-platform && code .
+```
+
+Then `lab next`, `lab grade` and the rest work from there. Below they're spelled `./lab.sh`.
+
+Don't put your platform repo inside the lab folder: VS Code would show every task's solution in
+the sidebar.
+
 ```bash
 cd ~/platform-practice
 ./lab.sh next        # starts the next task: runs its setup and prints it
@@ -69,6 +82,10 @@ cd ~/platform-practice
 - Some tasks start with an "incident": `next` breaks something and prints only what a teammate
   would report. Finding the cause is the task.
 - `./lab.sh status` shows where you are.
+- `next` also writes the task to `TASK.md` at the root of your platform repo. Open the repo in
+  VS Code (`code ~/acme/<prefix>-platform`) and keep `TASK.md` in the Markdown preview
+  (`Ctrl+K V` opens it beside your editor). It's listed in `.git/info/exclude`, so it is never
+  committed; delete it whenever you like, `./lab.sh task` writes it again.
 
 ## 4. When you stop: pause
 

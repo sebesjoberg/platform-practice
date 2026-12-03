@@ -28,8 +28,8 @@ Task tf-01 installs and pins the tools, logs you in, and runs `./lab.sh init`.
 | Command | Does |
 |---|---|
 | `./lab.sh init` | checks tools and logins, writes `~/.platform-lab/config.env` (prefix, random suffix, repos, your IP), offers to create and clone your platform repo |
-| `./lab.sh next [track]` | starts the next task of the track: runs its setup and prints it |
-| `./lab.sh task` / `hint` / `solution` `[id]` | the task, docs and traps, the reference approach |
+| `./lab.sh next [track]` | starts the next task of the track: runs its setup, prints it and writes it to `TASK.md` in your platform repo |
+| `./lab.sh task` / `hint` / `solution` `[id]` | the task (`task` also rewrites `TASK.md`), docs and traps, the reference approach |
 | `./lab.sh grade [id]` | grades the current task; all green marks it done |
 | `./lab.sh grade --all` | re-grades every finished task in every track: the regression check |
 | `./lab.sh status` | progress per track |
